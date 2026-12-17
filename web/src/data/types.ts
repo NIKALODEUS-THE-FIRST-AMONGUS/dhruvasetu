@@ -1,4 +1,4 @@
-/** One report as the server sends it: the 42 decoded bytes of contract/report.v1.json
+/** One report as the server sends it: the 42 decoded bytes of contract/report.v1.json (or .v2.json)
  *  plus what the receiver and the server add. A missing measurement is null. */
 export type BuoyState = 'NORMAL' | 'ICE' | 'SURVIVAL'
 export type Source = 'live' | 'simulated' | 'replay'
@@ -27,6 +27,8 @@ export interface Report {
   energy_j: number | null
   tilt_deg: number | null
   ice_timer_pct: number | null
+  /** Contract version 2 only: dissolved oxygen of the buoy's last winch cycle. Null in version 1. */
+  o2_mg_l: number | null
   state: BuoyState
   leak: boolean
   position_valid: boolean
@@ -82,10 +84,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** Check a report at the boundary. Throws with the reason instead of letting a bad one reach the page. */
 export function parseReport(input: unknown): Report {
   if (!isRecord(input)) throw new Error('a report must be an object')
-  if (input.version !== 1) throw new Error(`report format version ${String(input.version)} is not supported`)
+  if (input.version !== 1 && input.version !== 2) throw new Error(`report format version ${String(input.version)} is not supported`)
   if (typeof input.seq !== 'number' || typeof input.raw !== 'string') throw new Error('a report needs seq and raw')
   if (typeof input.state !== 'string' || !STATES.includes(input.state)) throw new Error(`unknown state ${String(input.state)}`)
-  return input as unknown as Report
+  return { ...(input as unknown as Report), o2_mg_l: typeof input.o2_mg_l === 'number' ? input.o2_mg_l : null }
 }
 
 export function parseSession(input: unknown): Session {

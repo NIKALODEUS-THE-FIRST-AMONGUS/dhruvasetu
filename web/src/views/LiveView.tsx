@@ -235,13 +235,29 @@ export function LiveView({ telemetry, sinceHeard, guide }: LiveViewProps) {
           <Tile label="Relative humidity" value={latest.humidity_pct} digits={0} unit="%" history={history('humidity_pct')} minSpan={6} window={window}>
             <span>{trendText(recent, 'humidity_pct', 0, '%')}</span>
           </Tile>
-          <motion.section className="tile tile--absent" variants={rise} aria-label="Dissolved oxygen">
-            <h2 className="label">Dissolved oxygen</h2>
-            <p className="tile__value">Not fitted</p>
-            <div className="tile__sub">
-              <span>A costed option. Its port is blanked.</span>
-            </div>
-          </motion.section>
+          {latest.o2_mg_l !== null ? (
+            <Tile
+              label="Dissolved oxygen"
+              qualifier="last winch cycle"
+              value={latest.o2_mg_l}
+              digits={1}
+              unit="mg/L"
+              history={history('o2_mg_l')}
+              minSpan={0.5}
+              window={window}
+              marked={marked('o2_mg_l')}
+            >
+              <span>{trendText(recent, 'o2_mg_l', 1, 'mg/L')}</span>
+            </Tile>
+          ) : (
+            <motion.section className="tile tile--absent" variants={rise} aria-label="Dissolved oxygen">
+              <h2 className="label">Dissolved oxygen</h2>
+              <p className="tile__value">Not fitted</p>
+              <div className="tile__sub">
+                <span>A costed option. Its port is blanked.</span>
+              </div>
+            </motion.section>
+          )}
         </motion.div>
 
         <aside className="side">
